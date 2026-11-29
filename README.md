@@ -11,7 +11,7 @@
 2. 登入後點選擴充功能圖標(於左上角，一個像小房子的)
 3. 點擊"Export All Cookies"按鈕以取得登入憑證
 
-## 執行缺少任何套件時
+## 執行缺少任何套件時建議執行
 
     pip install -r requirements.txt
     pythonw df_redeem_tool.pyw
