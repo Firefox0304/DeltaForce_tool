@@ -6,7 +6,7 @@
 
 使用本工具前需要先前往[DeltaForce兌換中心](https://redeem.df.garena.sg/zh-tw/cdkgarena.html)，並且使用Chrome擴充功能[Get cookies.txt LOCALLY](https://chromewebstore.google.com/detail/cclelndahbckbenkjhflpdbgdldlbecc?utm_source=item-share-cb)取得Cookies.txt
 
-### 取得登入憑證-詳細操作步驟
+### 詳細操作步驟
 1. 前往[DeltaForce兌換中心](https://redeem.df.garena.sg/zh-tw/cdkgarena.html)
 2. 登入後點選擴充功能圖標(於左上角，一個像小房子的)
 3. 點擊"Export All Cookies"按鈕以取得登入憑證
