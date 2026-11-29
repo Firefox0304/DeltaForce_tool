@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三角洲行動 批量序號兌換工具</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app booting" id="app">
+  <header class="titlebar">
+    <div class="drag" id="drag">
+      <svg class="mark" viewBox="8 0 376 324" aria-hidden="true"><path d="M196 2 L13 319 L379 319 L232 64 L149 207 L187 209 L158 260 L240 190 L203 188 L226 150 L296 271 L97 271 L196 98Z"/></svg>
+      <span class="name">三角洲行動 序號兌換</span><span class="ver" id="ver"></span>
+    </div>
+    <div class="wc">
+      <button class="wbtn" id="wmin" type="button" aria-label="最小化" title="最小化"><svg viewBox="0 0 14 14"><path d="M2.5 7h9"/></svg></button>
+      <button class="wbtn" id="wmax" type="button" aria-label="最大化或還原" title="最大化或還原"><svg class="i-max" viewBox="0 0 14 14"><rect x="2.5" y="2.5" width="9" height="9" rx="2"/></svg><svg class="i-restore" viewBox="0 0 14 14"><rect x="2.5" y="4.5" width="7" height="7" rx="1.8"/><path d="M5 4.5V4a1.5 1.5 0 0 1 1.5-1.5H10A1.5 1.5 0 0 1 11.5 4v3.5A1.5 1.5 0 0 1 10 9h-.5"/></svg></button>
+      <button class="wbtn" id="wclose" type="button" aria-label="關閉" title="關閉"><svg viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8"/></svg></button>
+    </div>
+  </header>
+
+  <div class="content" id="content"><div class="grid">
+    <aside class="card side">
+      <section class="step">
+        <h2><span class="n">1</span>匯入憑證</h2>
+        <button class="btn" id="load" type="button">匯入憑證 .txt</button>
+        <div class="cred" id="cred" data-s="none">
+          <i class="dot"></i>
+          <div class="ctext"><div id="credtxt">尚未載入</div><div class="sub" id="credsub" hidden></div></div>
+        </div>
+      </section>
+
+      <section class="step">
+        <h2><span class="n">2</span>兌換間隔（秒）</h2>
+        <div class="line">
+          <div class="spin">
+            <input class="field short" id="interval" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="兌換間隔（秒）">
+            <div class="spinbtns">
+              <button class="sb up" id="intup" type="button" aria-label="增加 0.5 秒" title="增加 0.5 秒"><svg viewBox="0 0 10 6"><path d="M1 5l4-4 4 4"/></svg></button>
+              <button class="sb dn" id="intdn" type="button" aria-label="減少 0.5 秒" title="減少 0.5 秒"><svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4"/></svg></button>
+            </div>
+          </div>
+          <span class="hint" id="intervalhint"></span>
+        </div>
+      </section>
+
+      <section class="step grow">
+        <h2><span class="n">3</span>序號（每行一組）</h2>
+        <div class="tools">
+          <button class="btn sm" id="paste" type="button" disabled>貼上剪貼簿</button>
+          <button class="btn sm ghost" id="clear" type="button">清除</button>
+          <button class="btn sm" id="import" type="button">匯入 .txt</button>
+        </div>
+        <textarea class="field codes" id="codes" wrap="off" spellcheck="false" autocomplete="off" aria-label="序號，每行一組"></textarea>
+        <div class="hint" id="count">共 0 組（已去除空白與重複）</div>
+      </section>
+
+      <div class="actions">
+        <button class="btn primary" id="start" type="button">開始兌換</button>
+        <button class="btn danger" id="stop" type="button" disabled>停止</button>
+      </div>
+    </aside>
+
+    <main class="card res">
+      <div class="rhead">
+        <h2>兌換結果</h2>
+        <div class="chips" id="chips" aria-label="結果統計">
+          <span class="chip ok"><b id="cOk">0</b>成功</span>
+          <span class="chip warn"><b id="cLimit">0</b>已達上限</span>
+          <span class="chip bad"><b id="cBad">0</b>無效</span>
+          <span class="chip info"><b id="cOther">0</b>其他</span>
+        </div>
+        <button class="btn sm" id="export" type="button">匯出記錄</button>
+      </div>
+      <div class="logwrap">
+        <div class="log" id="log"></div>
+        <div class="empty" id="empty">
+          <svg viewBox="8 0 376 324" aria-hidden="true"><path d="M196 2 L13 319 L379 319 L232 64 L149 207 L187 209 L158 260 L240 190 L203 188 L226 150 L296 271 L97 271 L196 98Z"/></svg>
+          <p>還沒有結果。匯入憑證並貼上序號，再按「開始兌換」。</p>
+        </div>
+      </div>
+      <div class="pbar" id="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="pfill"></i></div>
+      <div class="pstat"><span id="status" role="status" aria-live="polite">待命</span><span id="ptxt"></span></div>
+    </main>
+  </div></div>
+
+  <div class="splash" id="splash" aria-hidden="true">
+    <div class="sp-center">
+      <svg class="sp-mark" viewBox="8 0 376 324">
+        <defs>
+          <clipPath id="spclip"><path d="M196 2 L13 319 L379 319 L232 64 L149 207 L187 209 L158 260 L240 190 L203 188 L226 150 L296 271 L97 271 L196 98Z"/></clipPath>
+          <linearGradient id="spsweep" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path class="sp-fill" d="M196 2 L13 319 L379 319 L232 64 L149 207 L187 209 L158 260 L240 190 L203 188 L226 150 L296 271 L97 271 L196 98Z"/>
+        <path class="sp-line" pathLength="1" d="M196 2 L13 319 L379 319 L232 64 L149 207 L187 209 L158 260 L240 190 L203 188 L226 150 L296 271 L97 271 L196 98Z"/>
+        <g clip-path="url(#spclip)"><rect class="sp-sweep" x="-120" y="-10" width="110" height="340" fill="url(#spsweep)" transform="skewX(-18)"/></g>
+      </svg>
+      <div class="sp-title">三角洲行動 批量序號兌換工具</div>
+      <div class="sp-bar"><i id="spbar"></i></div>
+      <div class="sp-meta"><span id="sptext">正在啟動</span><span id="sppct">0%</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="rs" data-e="n"></div><div class="rs" data-e="s"></div><div class="rs" data-e="w"></div><div class="rs" data-e="e"></div>
+<div class="rs" data-e="nw"></div><div class="rs" data-e="ne"></div><div class="rs" data-e="sw"></div><div class="rs" data-e="se"></div>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dtitle">
+  <div class="dlg" id="dlg"><h3 id="dtitle"></h3><p id="dtext"></p><div class="mbtns" id="dbtns"></div></div>
+</div>
+<div class="dropzone" id="dropzone" aria-hidden="true"><span>放開以匯入 .txt（憑證或序號）</span></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>
