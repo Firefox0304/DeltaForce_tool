@@ -2,7 +2,16 @@
 
 匯入憑證、貼上序號，批量兌換並即時顯示結果。憑證只存在記憶體，不會寫入任何檔案，匯出的 CSV 也不含憑證。僅支援 Windows。
 
-## 執行
+## 獲取登入憑證
+
+使用本工具前需要先前往[DeltaForce兌換中心](https://redeem.df.garena.sg/zh-tw/cdkgarena.html)，並且使用Chrome擴充功能[Get cookies.txt LOCALLY](https://chromewebstore.google.com/detail/cclelndahbckbenkjhflpdbgdldlbecc?utm_source=item-share-cb)取得Cookies.txt
+
+### 取得登入憑證-詳細操作步驟
+1. 前往[DeltaForce兌換中心](https://redeem.df.garena.sg/zh-tw/cdkgarena.html)
+2. 登入後點選擴充功能圖標(於左上角，一個像小房子的)
+3. 點擊"Export All Cookies"按鈕以取得登入憑證
+
+## 執行缺少任何套件時
 
     pip install -r requirements.txt
     pythonw df_redeem_tool.pyw
