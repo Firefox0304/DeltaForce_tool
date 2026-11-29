@@ -14,7 +14,6 @@
 ## 執行缺少任何套件時建議執行
 
     pip install -r requirements.txt
-    pythonw df_redeem_tool.pyw
 
 缺少 pywebview 或 requests 時，啟動器會自動 pip 安裝。
 
