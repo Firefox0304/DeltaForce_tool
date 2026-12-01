@@ -66,7 +66,7 @@ class Api(WindowMixin):
     def __init__(self, base_dir):
         self._base_dir = base_dir
         self._window = None
-        self._credentials = None   # (openid, token)，只存記憶體
+        self._credentials = None   # (openid, token, user_name)，只存記憶體
         self._verified = False
         self._verifying = False
         self._records = []         # 結果記錄（不含憑證）
@@ -130,7 +130,7 @@ class Api(WindowMixin):
 
     def _verify(self, creds):
         """背景執行緒：用 VERIFY_CDKEY 送一次請求，確認憑證與簽章可用。"""
-        openid, token = creds
+        openid, token, user_name = creds
         session = requests.Session()
         try:
             kind, label, rcode, msg = redeem.redeem_once(session, redeem.VERIFY_CDKEY, openid, token)
@@ -143,7 +143,7 @@ class Api(WindowMixin):
         self._credentials, self._verified = (creds, True) if ok else (None, False)
         self._verifying = False
         reason = "" if ok else label + (f"，{msg}" if msg else "")
-        self._emit(type="verify", ok=ok, openid=openid if ok else "", reason=reason)
+        self._emit(type="verify", ok=ok, openid=openid if ok else "", user_name=user_name if ok else "", reason=reason)
 
     # ----------------------------------------------------------- 序號
     def import_codes(self):
@@ -223,7 +223,7 @@ class Api(WindowMixin):
 
     def _run(self, codes, interval, creds):
         """背景執行緒：依序兌換，每一筆結果即時通知網頁。"""
-        openid, token = creds
+        openid, token, _ = creds
         session = requests.Session()
         total = len(codes)
         error_streak = 0
@@ -308,13 +308,14 @@ class Api(WindowMixin):
         self._stop.set()
 
 
-def main(base_dir):
+def main(resource_dir):
+    """resource_dir：web/ 所在的資料夾。單檔 exe 時是 PyInstaller 的暫存解壓資料夾，不是 exe 旁邊。"""
     import webview
 
     crashlog.attach_pywebview_logging()
-    api = Api(base_dir)
+    api = Api(resource_dir)
     window = webview.create_window(
-        APP_NAME, os.path.join(base_dir, "web", "index.html"),
+        APP_NAME, os.path.join(resource_dir, "web", "index.html"),
         js_api=api, width=1060, height=740, min_size=(880, 620),
         frameless=True, easy_drag=False, resizable=True,  # 標題列由網頁自己畫；拖曳移動由 win_start_drag 處理
         background_color=BG_COLOR)

@@ -1,3 +1,9 @@
+## 2.3.1
+
+- 驗證成功後，在「驗證成功」與「OpenID」之間新增一行「使用者：」，內容讀自憑證 user_info 裡的 `user_name`（會自動解碼 URL 編碼的中文）。
+- 憑證沒有 `user_name`（例如只有 openid / token 的文字格式）時，這一行不會顯示。
+- `parse_credentials` 現在回傳 `(openid, token, user_name)`。
+
 ## 2.2.0
 
 - 新增拖曳 .txt 檔案進視窗自動匯入：第一行含「# Netscape HTTP Cookie File」的當成憑證（等同按「匯入憑證 .txt」），其他 .txt 當成序號（等同按「匯入 .txt」）。一次拖多個檔案時，序號檔全部附加，憑證檔只取第一個；非 .txt 會提示。兌換進行中或憑證驗證中不接受。

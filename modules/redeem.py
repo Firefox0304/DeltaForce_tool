@@ -73,8 +73,8 @@ AUTH_CODES = {300001}
 
 # ───────────────────────── 核心邏輯 ─────────────────────────
 def _creds_from_user_info(value):
-    """user_info Cookie 的值（URL 編碼的 JSON）→ (openid, token)。
-    與頁面一致，只讀 JSON 最外層的 openid 與 token。"""
+    """user_info Cookie 的值（URL 編碼的 JSON）→ (openid, token, user_name)。
+    與頁面一致，只讀 JSON 最外層的 openid、token 與 user_name；沒有 user_name 時為空字串。"""
     value = value.strip().strip('"')
     for _ in range(2):  # 通常解碼一次即可，保險多試一次
         try:
@@ -85,13 +85,15 @@ def _creds_from_user_info(value):
         if isinstance(data, dict):
             openid, token = data.get("openid"), data.get("token")
             if openid and token:
-                return str(openid), str(token)
+                name = data.get("user_name")
+                return str(openid), str(token), str(name).strip() if name else ""
         return None
     return None
 
 
 def parse_credentials(text):
-    """解析憑證，成功回傳 (openid, token)，失敗回傳 None。支援格式見檔案開頭說明。"""
+    """解析憑證，成功回傳 (openid, token, user_name)，失敗回傳 None。
+    user_name 只有 cookies.txt／user_info 這兩類格式讀得到，其他格式為空字串。支援格式見檔案開頭說明。"""
     # 1. Netscape cookies.txt：以 Tab 分隔 7 欄，第 6 欄是名稱、第 7 欄是值
     for raw in text.splitlines():
         line = raw.strip()
@@ -131,7 +133,7 @@ def parse_credentials(text):
 
     openid, token = find("openid"), find("token")
     if openid and token:
-        return openid, token
+        return openid, token, ""
     return None
 
 

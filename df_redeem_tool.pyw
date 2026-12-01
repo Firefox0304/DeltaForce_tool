@@ -3,6 +3,9 @@
 介面是 web/ 內的 HTML；兌換邏輯在 modules/。這個檔案只負責：
 找到程式資料夾、啟用錯誤記錄（crash_log，只有出錯時才會建立）、pywebview 或 requests 缺失時自動 pip 安裝
 （打包成 exe 後不做），然後啟動 modules.webui。
+
+打包成單一 exe 時：modules/、web/（含 fonts/）都在 exe 內，執行時由 PyInstaller 解壓到暫存資料夾
+（RESOURCE_DIR）；crash_log 則仍放在 exe 旁邊（BASE_DIR），不能放暫存資料夾，因為關閉後會被刪除。
 """
 import importlib
 import importlib.util
@@ -11,9 +14,12 @@ import subprocess
 import sys
 import traceback
 
-BASE_DIR = os.path.dirname(sys.executable) if getattr(sys, "frozen", False) \
-    else os.path.dirname(os.path.abspath(__file__))
-if BASE_DIR not in sys.path:
+FROZEN = getattr(sys, "frozen", False)
+# BASE_DIR：使用者看得到的資料夾（exe 旁邊／原始碼資料夾），crash_log 放這裡
+BASE_DIR = os.path.dirname(sys.executable) if FROZEN else os.path.dirname(os.path.abspath(__file__))
+# RESOURCE_DIR：介面檔案（web/、fonts/）所在位置。單檔 exe 會解壓到 sys._MEIPASS；沒打包時就是 BASE_DIR
+RESOURCE_DIR = getattr(sys, "_MEIPASS", BASE_DIR) if FROZEN else BASE_DIR
+if not FROZEN and BASE_DIR not in sys.path:  # 打包後 modules 已在 exe 內，不再從 exe 旁邊找，避免被外部同名資料夾蓋過
     sys.path.insert(0, BASE_DIR)
 
 TITLE = "三角洲行動 批量序號兌換工具"
@@ -45,7 +51,7 @@ def missing_packages():
 
 def ensure_packages():
     """缺少套件時自動 pip 安裝（沒有進度視窗，請稍候）。成功或不缺回傳 True。"""
-    # 這兩行讓 PyInstaller 打包時一定會把套件收進 exe（modules/ 是外部檔案，它看不到裡面的匯入）
+    # 這兩行讓 PyInstaller 打包時一定會把套件收進 exe
     try:
         import requests  # noqa: F401
         import webview  # noqa: F401
@@ -93,7 +99,7 @@ if __name__ == "__main__":
             show_error("找不到 pywebview 或 requests，自動安裝也失敗。\n請在命令提示字元執行：\n  pip install -r requirements.txt")
             sys.exit(1)
         from modules import webui
-        webui.main(BASE_DIR)
+        webui.main(RESOURCE_DIR)
     except SystemExit:
         raise
     except Exception as exc:  # noqa: BLE001

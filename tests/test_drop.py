@@ -41,7 +41,7 @@ class DropTest(unittest.TestCase):
         r = self.api._handle_dropped([self.write("cookies.txt", COOKIE)])
         self.assertEqual(r["cookie"], {"ok": True, "checking": True})
         self.assertEqual(r["codes_files"], 0)
-        self.assertEqual(self.verified, [("O1", "T1")])
+        self.assertEqual(self.verified, [("O1", "T1", "")])
         self.assertTrue(self.api._verifying)
 
     def test_mixed_drop(self):

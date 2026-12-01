@@ -34,19 +34,32 @@ class ParseCredentialsTest(unittest.TestCase):
 
     def test_netscape_cookies(self):
         line = f"redeem.df.garena.sg\tFALSE\t/\tTRUE\t0\tuser_info\t{self.USER_INFO}"
-        self.assertEqual(redeem.parse_credentials("# Netscape HTTP Cookie File\n" + line), ("OID123", "TOK456"))
+        self.assertEqual(redeem.parse_credentials("# Netscape HTTP Cookie File\n" + line), ("OID123", "TOK456", ""))
 
     def test_httponly_prefix(self):
         line = f"#HttpOnly_redeem.df.garena.sg\tFALSE\t/\tTRUE\t0\tuser_info\t{self.USER_INFO}"
-        self.assertEqual(redeem.parse_credentials(line), ("OID123", "TOK456"))
+        self.assertEqual(redeem.parse_credentials(line), ("OID123", "TOK456", ""))
 
     def test_user_info_assignment_and_bare_value(self):
-        self.assertEqual(redeem.parse_credentials("a=1; user_info=" + self.USER_INFO + "; b=2"), ("OID123", "TOK456"))
-        self.assertEqual(redeem.parse_credentials(self.USER_INFO), ("OID123", "TOK456"))
+        self.assertEqual(redeem.parse_credentials("a=1; user_info=" + self.USER_INFO + "; b=2"), ("OID123", "TOK456", ""))
+        self.assertEqual(redeem.parse_credentials(self.USER_INFO), ("OID123", "TOK456", ""))
 
     def test_url_params_and_lines(self):
-        self.assertEqual(redeem.parse_credentials("https://x/?openid=AAA&token=BBB&z=1"), ("AAA", "BBB"))
-        self.assertEqual(redeem.parse_credentials("openid=AAA\ntoken=BBB"), ("AAA", "BBB"))
+        self.assertEqual(redeem.parse_credentials("https://x/?openid=AAA&token=BBB&z=1"), ("AAA", "BBB", ""))
+        self.assertEqual(redeem.parse_credentials("openid=AAA\ntoken=BBB"), ("AAA", "BBB", ""))
+
+    def test_user_name(self):
+        # 範本：user_name 的值是 URL 編碼的中文
+        value = "{%22openid%22:%22OID%22,%22token%22:%22TOK%22,%22user_name%22:%22%E6%B8%AC%E8%A9%A6%22}"
+        line = f"redeem.df.garena.sg\tFALSE\t/\tFALSE\t0\tuser_info\t{value}"
+        self.assertEqual(redeem.parse_credentials("# Netscape HTTP Cookie File\n" + line), ("OID", "TOK", "測試"))
+        self.assertEqual(redeem.parse_credentials("user_info=" + value), ("OID", "TOK", "測試"))
+        self.assertEqual(redeem.parse_credentials(value), ("OID", "TOK", "測試"))
+
+    def test_user_name_missing_or_empty(self):
+        for extra in ("", ",%22user_name%22:%22%22", ",%22user_name%22:null"):
+            value = "{%22openid%22:%22OID%22,%22token%22:%22TOK%22" + extra + "}"
+            self.assertEqual(redeem.parse_credentials("user_info=" + value), ("OID", "TOK", ""))
 
     def test_garbage(self):
         self.assertIsNone(redeem.parse_credentials("nothing useful here"))

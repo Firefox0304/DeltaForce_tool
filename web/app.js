@@ -202,9 +202,12 @@ document.addEventListener("keydown", e => {
 });
 
 /* ---------- 憑證 ---------- */
-function setCred(s, text, sub) {
+function setCred(s, text, sub, name) {
   $("cred").dataset.s = s;
   $("credtxt").textContent = text;
+  const nameEl = $("credname");   // 「使用者」夾在狀態與 OpenID 之間；憑證沒有 user_name 時整行隱藏
+  nameEl.hidden = !name;
+  nameEl.textContent = name ? `使用者：${name}` : "";
   const el = $("credsub");
   el.hidden = !sub;
   el.textContent = sub || "";
@@ -230,7 +233,7 @@ function onVerify(e) {
   state.verifying = false;
   state.verified = !!e.ok;
   if (e.ok) {
-    setCred("ok", "已載入憑證　驗證成功", `OpenID：${e.openid}`);
+    setCred("ok", "已載入憑證　驗證成功", `OpenID：${e.openid}`, e.user_name);
   } else {
     setCred("fail", "驗證失敗，請重新匯入");
     dialog({title: "驗證失敗", text: `憑證驗證未通過：${e.reason}`});

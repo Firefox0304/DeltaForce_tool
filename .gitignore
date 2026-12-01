@@ -1,1 +1,7 @@
+dist/
+build/
+assets/
+__pycache__/
 登入憑證/
+*.spec
+*.pyc
