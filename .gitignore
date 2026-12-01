@@ -5,3 +5,4 @@ __pycache__/
 登入憑證/
 *.spec
 *.pyc
+*.exe
